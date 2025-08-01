@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Liczenie stali z PDF</title>
+</head>
+<body>
+  <h2>Wyślij pliki PDF i zlicz wagę stali</h2>
+  <form id="form">
+    <input type="file" id="pdfs" multiple required>
+    <button type="submit">Wyślij</button>
+  </form>
+  <div id="out"></div>
+  <script>
+    document.getElementById('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData();
+      for (const f of document.getElementById('pdfs').files) fd.append('files', f);
+      const res = await fetch('/api/licz-stal', { method: 'POST', body: fd });
+      if (res.ok) {
+        const d = await res.json(); let html = '<h3>Wyniki:</h3>';
+        d.details.forEach(e => html += `<p>Ø${e.srednica} mm: ${e.waga.toFixed(2)} kg</p>`);
+        html += `<strong>Całkowita waga: ${d.total.toFixed(2)} kg</strong>`;
+        document.getElementById('out').innerHTML = html;
+      } else document.getElementById('out').textContent = 'Błąd';
+    });
+  </script>
+</body>
+</html>
